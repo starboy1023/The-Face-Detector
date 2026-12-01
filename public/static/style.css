@@ -1,0 +1,374 @@
+
+/* ==============================
+   THE FACE DETECTOR
+   Main Stylesheet
+================================= */
+
+:root {
+    --primary: #6254e7;
+    --primary-dark: #4c3fd1;
+    --background: #f5f6fb;
+    --surface: #ffffff;
+    --text: #202136;
+    --muted: #777b91;
+    --border: #e5e7f0;
+    --success: #16865b;
+    --danger: #d94848;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* Navigation */
+
+.navbar {
+    height: 76px;
+    padding: 0 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+}
+
+.logo span {
+    color: var(--primary);
+}
+
+.nav-label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Main layout */
+
+.container {
+    width: min(900px, 90%);
+    margin: 0 auto;
+}
+
+/* Hero section */
+
+.hero {
+    text-align: center;
+    padding: 75px 15px 45px;
+}
+
+.eyebrow {
+    display: inline-block;
+    color: var(--primary);
+    background: #ebe9ff;
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-size: clamp(36px, 6vw, 56px);
+    letter-spacing: -2px;
+    margin-bottom: 15px;
+}
+
+.hero h1 span {
+    color: var(--primary);
+}
+
+.hero p {
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 15px;
+    max-width: 520px;
+    margin: auto;
+}
+
+/* Detector card */
+
+.detector-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 12px 35px rgba(30, 35, 70, 0.05);
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    font-size: 20px;
+    margin-bottom: 7px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.status {
+    color: var(--success);
+    background: #e9f8f1;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* Upload area */
+
+.upload-area {
+    border: 2px dashed #d5d2f5;
+    background: #fafaff;
+    border-radius: 14px;
+    padding: 45px 15px;
+    text-align: center;
+    transition: 0.2s ease;
+}
+
+.upload-area.dragover {
+    border-color: var(--primary);
+    background: #f0efff;
+}
+
+.upload-icon {
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 18px;
+    border-radius: 15px;
+    background: #ebe9ff;
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.upload-area h3 {
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.upload-area p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.browse-btn,
+.detect-btn,
+.download-btn {
+    display: inline-block;
+    border: none;
+    background: var(--primary);
+    color: white;
+    padding: 13px 23px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.browse-btn:hover,
+.detect-btn:hover,
+.download-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.upload-area small {
+    display: block;
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* Image preview */
+
+.preview-section {
+    margin-top: 28px;
+    text-align: center;
+}
+
+.preview-section h3,
+.result-section h3 {
+    text-align: left;
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.preview-section img,
+.result-image-container img {
+    display: block;
+    width: 100%;
+    max-height: 450px;
+    object-fit: contain;
+    background: #f4f4f8;
+    border-radius: 12px;
+    margin-bottom: 18px;
+}
+
+.detect-btn {
+    width: 100%;
+    padding: 15px;
+    font-size: 14px;
+}
+
+/* Loading */
+
+.loading {
+    text-align: center;
+    padding: 35px 10px;
+    color: var(--muted);
+}
+
+.spinner {
+    width: 35px;
+    height: 35px;
+    border: 4px solid #e6e4fa;
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    margin: 0 auto 15px;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Results */
+
+.result-section {
+    margin-top: 30px;
+    border-top: 1px solid var(--border);
+    padding-top: 25px;
+}
+
+.result-message {
+    padding: 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.result-message.success {
+    color: var(--success);
+    background: #e9f8f1;
+}
+
+.result-message.failure {
+    color: var(--danger);
+    background: #fff0f0;
+}
+
+.confidence-item {
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.result-image-container {
+    margin-top: 25px;
+}
+
+.result-image-container h4 {
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.download-btn {
+    width: 100%;
+    text-align: center;
+}
+
+/* Error message */
+
+.error-message {
+    margin-top: 20px;
+    padding: 14px;
+    background: #fff0f0;
+    color: var(--danger);
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+/* Utility */
+
+.hidden {
+    display: none !important;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    padding: 35px 10px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Responsive design */
+
+@media (max-width: 600px) {
+    .navbar {
+        padding: 0 5%;
+        height: 65px;
+    }
+
+    .logo {
+        font-size: 17px;
+    }
+
+    .nav-label {
+        font-size: 11px;
+    }
+
+    .hero {
+        padding: 55px 5px 35px;
+    }
+
+    .detector-card {
+        padding: 20px 15px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .upload-area {
+        padding: 35px 10px;
+    }
+}
