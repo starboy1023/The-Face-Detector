@@ -118,7 +118,7 @@ def predict():
             "image": f"data:image/jpeg;base64,{encoded}"
         })
 
-    except (UnidentifiedImageError, OSError):
+    except UnidentifiedImageError:
         return jsonify({
             "error": "The uploaded file is not a valid image."
         }), 400
