@@ -1,11 +1,13 @@
 
 from flask import Flask, render_template, request, jsonify
 from PIL import Image, UnidentifiedImageError
+from pillow_heif import register_heif_opener
 import os
 import io
 import base64
 import logging
 
+register_heif_opener()
 # --------------------------------------------------
 # Flask configuration
 # --------------------------------------------------
@@ -17,8 +19,9 @@ app = Flask(
 )
 
 app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
-
 logging.basicConfig(level=logging.INFO)
+
+
 
 # --------------------------------------------------
 # Project configuration
@@ -29,11 +32,13 @@ MODEL_PATH = os.path.join(BASE_DIR, "models", "herbert_best.pt")
 
 model = None
 
-ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png"}
+ALLOWED_EXTENSIONS = {
+    "jpg", "jpeg", "png", "heic", "heif"
+}
 
 
 # --------------------------------------------------
-# Load YOLO only when detection is requested
+# Load YOLO model only when needed
 # --------------------------------------------------
 
 def get_model():
@@ -81,66 +86,55 @@ def health():
 @app.route("/predict", methods=["POST"])
 def predict():
 
-    image_data = b""
-    file = None
+    if "image" not in request.files:
+        return jsonify({
+            "error": "No image was received."
+        }), 400
 
+    file = request.files["image"]
+
+    if not file.filename:
+        return jsonify({
+            "error": "Please select an image."
+        }), 400
+
+    extension = file.filename.rsplit(".", 1)[-1].lower()
+
+    if extension not in ALLOWED_EXTENSIONS:
+        return jsonify({
+           "error": "Unsupported image format. Use JPG, JPEG, PNG, HEIC or HEIF."
+        }), 400
+
+    image_data = file.read()
+
+    if not image_data:
+        return jsonify({
+            "error": "The uploaded file is empty."
+        }), 400
+
+    # Decode uploaded image
     try:
-        # Check uploaded file
-        if "image" not in request.files:
-            return jsonify({
-                "error": "No image was received.",
-                "received_fields": list(request.files.keys())
-            }), 400
+        image = Image.open(io.BytesIO(image_data))
+        image.verify()
 
-        file = request.files["image"]
+        image = Image.open(
+            io.BytesIO(image_data)
+        ).convert("RGB")
 
-        if not file.filename:
-            return jsonify({
-                "error": "Please select an image."
-            }), 400
+    except (UnidentifiedImageError, OSError, ValueError) as error:
+        app.logger.exception("Image decoding failed")
 
-        extension = file.filename.rsplit(".", 1)[-1].lower()
+        return jsonify({
+            "error": "Unable to read the uploaded image.",
+            "details": str(error),
+            "filename": file.filename,
+            "content_type": file.content_type,
+            "file_size": len(image_data),
+            "file_signature": image_data[:16].hex()
+        }), 400
 
-        if extension not in ALLOWED_EXTENSIONS:
-            return jsonify({
-                "error": "Unsupported file extension.",
-                "filename": file.filename,
-                "extension": extension
-            }), 400
-
-        # Read uploaded image
-        image_data = file.read()
-
-        if not image_data:
-            return jsonify({
-                "error": "The uploaded file is empty.",
-                "filename": file.filename,
-                "file_size": 0
-            }), 400
-
-        # Open and validate image
-        try:
-            image = Image.open(io.BytesIO(image_data))
-            image_format = image.format
-            image.verify()
-
-            image = Image.open(
-                io.BytesIO(image_data)
-            ).convert("RGB")
-
-        except (UnidentifiedImageError, OSError) as error:
-            app.logger.exception("Image validation failed")
-
-            return jsonify({
-                "error": "Pillow could not read the uploaded image.",
-                "details": str(error),
-                "filename": file.filename,
-                "content_type": file.content_type,
-                "file_size": len(image_data),
-                "file_signature": image_data[:16].hex()
-            }), 400
-
-        # Load model and run detection
+    # Run YOLO detection
+    try:
         detector = get_model()
 
         results = detector.predict(
@@ -160,7 +154,7 @@ def predict():
             annotated[:, :, ::-1]
         )
 
-        # Compress result image
+        # Compress annotated image
         buffer = io.BytesIO()
 
         output_image.save(
@@ -197,7 +191,7 @@ def predict():
         app.logger.exception("Prediction failed")
 
         return jsonify({
-            "error": "Prediction failed.",
+            "error": "Detection failed.",
             "details": str(error),
             "error_type": type(error).__name__
         }), 500

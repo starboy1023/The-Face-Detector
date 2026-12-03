@@ -31,21 +31,34 @@ function validateFile(file) {
 
     const allowedTypes = [
         "image/jpeg",
-        "image/png"
+        "image/png",
+        "image/heic",
+        "image/heif"
     ];
 
-    if (!allowedTypes.includes(file.type)) {
-        showError("Please select a JPG, JPEG or PNG image.");
+    const allowedExtensions = [
+        "jpg",
+        "jpeg",
+        "png",
+        "heic",
+        "heif"
+    ];
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    if (!allowedTypes.includes(file.type) && !allowedExtensions.includes(extension)) {
+        showError("Please select a JPG, JPEG, PNG, HEIC or HEIF image.");
         return false;
     }
 
     if (file.size > 4 * 1024 * 1024) {
-        showError("Image size must not exceed 10 MB.");
+        showError("Image size must not exceed 4 MB.");
         return false;
     }
 
     return true;
 }
+
 
 
 // ==================================
