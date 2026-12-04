@@ -236,12 +236,12 @@ function displayResults(data) {
 
     }
 
-    // Display annotated image
-    const resultUrl = data.image + "?t=" + Date.now();
+   // Display annotated image
+const resultUrl = data.image;
 
-    resultImage.src = resultUrl;
-    downloadBtn.href = data.image;
-
+resultImage.src = resultUrl;
+downloadBtn.href = resultUrl;
+downloadBtn.download = "herbert-detection-result.jpg";
 }
 
 

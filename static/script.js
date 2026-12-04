@@ -251,6 +251,8 @@ function displayResults(data) {
 
    // Display annotated image
 resultImage.src = data.image;
+console.log("Image URL prefix:", data.image.substring(0, 50));
+console.log("Image URL length:", data.image.length);
 
 // Set download link
 downloadBtn.href = data.image;
